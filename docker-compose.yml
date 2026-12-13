@@ -1,0 +1,25 @@
+# docker-compose.yml
+services:
+  target:
+    image: bkimminich/juice-shop:latest
+    networks: [backend]
+
+  proxy:
+    image: nginx:alpine
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./proxy/blocklist.conf:/etc/nginx/blocklist.conf
+    ports:
+      - "127.0.0.1:8080:80"   # localhost only
+    networks: [edge, backend, admin]
+    depends_on: [target]
+  
+  attacker:
+    build: ./attacker
+    command: sleep infinity
+    networks: [edge]
+
+networks:
+  edge:     { internal: true }
+  backend:  { internal: true }
+  admin:    { }
